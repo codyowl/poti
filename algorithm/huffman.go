@@ -70,6 +70,13 @@ func handleCompress(inputFile string) {
 		os.Exit(1)
 	}
 	
+	// step 2 counting the frequencies 
+	freq := countFrequencies(data)
+
+	// temporarily using it so that it wont show us an error 
+	_ = freq
+	fmt.Println("\n✓ Frequency counting complete!")
+
 	if len(data) == 0 {
 		fmt.Println("Error: File is empty")
 		os.Exit(1)
@@ -130,4 +137,65 @@ func min(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// Couting the number of occurences 
+// STEP 2: Count how many times each byte appears
+func countFrequencies(data []byte) map[byte]int {
+	fmt.Println("\n=== STEP 2: COUNTING FREQUENCIES ===")
+	
+	// Create empty map
+	freq := make(map[byte]int)
+	
+	// Count each byte
+	for _, b := range data {
+		freq[b]++
+	}
+	
+	// Display results
+	fmt.Printf("Total bytes: %d\n", len(data))
+	fmt.Printf("Unique bytes: %d\n\n", len(freq))
+	
+	// Show top 10 most frequent bytes
+	fmt.Println("Top 10 most frequent bytes:")
+	
+	// Convert map to slice for easier sorting/limiting
+	type byteCount struct {
+		byteVal byte
+		count   int
+	}
+	var counts []byteCount
+	for b, c := range freq {
+		counts = append(counts, byteCount{b, c})
+	}
+	
+	// Simple bubble sort to get top frequencies (good enough for small data)
+	for i := 0; i < len(counts)-1; i++ {
+		for j := 0; j < len(counts)-i-1; j++ {
+			if counts[j].count < counts[j+1].count {
+				counts[j], counts[j+1] = counts[j+1], counts[j]
+			}
+		}
+	}
+	
+	// Display top 10
+	displayCount := 10
+	if len(counts) < 10 {
+		displayCount = len(counts)
+	}
+	
+	for i := 0; i < displayCount; i++ {
+		b := counts[i].byteVal
+		c := counts[i].count
+		
+		if b >= 32 && b <= 126 {
+			// Printable character
+			fmt.Printf("  '%c' (byte %3d): %d times\n", b, b, c)
+		} else {
+			// Non-printable (like newline, tab, etc.)
+			fmt.Printf("  byte %3d: %d times\n", b, c)
+		}
+	}
+	
+	return freq
 }
