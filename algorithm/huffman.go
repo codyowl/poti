@@ -63,6 +63,17 @@ func handleCompress(inputFile string) {
 	// 7. Save to .pot file
 
 	fmt.Println("TODO: Implement compression")
+	// Reading file as bytes
+	data, err := readFile(inputFile)
+	if err != nil {
+		fmt.Printf("Error: %v\n", err)
+		os.Exit(1)
+	}
+	
+	if len(data) == 0 {
+		fmt.Println("Error: File is empty")
+		os.Exit(1)
+	}
 }
 
 func handleDecompress(inputFile string) {
@@ -94,4 +105,29 @@ func generateOutputFilename(inputFile string, newExtension string) string {
 		basename := strings.TrimSuffix(inputFile, ".pot")
 		return basename + newExtension
 	}
+}
+
+
+// Read file and return bytes
+func readFile(filename string) ([]byte, error) {
+	fmt.Println("=== STEP 1: READING FILE ===")
+	fmt.Printf("Reading: %s\n", filename)
+	
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return nil, fmt.Errorf("error reading file: %v", err)
+	}
+	
+	fmt.Printf("✓ File read successfully\n")
+	fmt.Printf("  Size: %d bytes\n", len(data))
+	fmt.Printf("  Preview: %s\n", string(data[:min(50, len(data))]))
+	
+	return data, nil
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
