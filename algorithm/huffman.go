@@ -57,6 +57,14 @@ func handleCompress(inputFile string) {
 	// TODO: Next steps
 	fmt.Println("\n✓ Tree building complete!")
 	fmt.Println("\nTODO: Next - generate codes from tree")
+
+	// step 4 generating codes for the huffman tree structure adhering to the left ->0. right -> 1 norm
+	fmt.Println("\n=== STEP 4: GENERATING CODES BASED ON HUFFMAN TREE ===")
+	codes := generateCodes(root)
+	fmt.Println("\nGenerated Codes:")
+	for b, code := range codes {
+    	fmt.Printf("Byte %d ('%c'): %s\n", b, b, code)
+	}
 }
 
 func handleDecompress(inputFile string) {
@@ -263,7 +271,43 @@ func buildHuffmanTree(freq map[byte]int) *Node {
 }
 
 
+// generateCodes traverses the Huffman tree and generates binary codes for each byte
+func generateCodes(root *Node) map[byte]string {
+    codes := make(map[byte]string)
+    
+    // Handle edge case: if there's only one unique byte in the file
+    if root.Left == nil && root.Right == nil {
+        // Single byte gets code "0"
+        codes[root.Char] = "0"
+        return codes
+    }
+    
+    // Start recursive traversal from root with empty code
+    traverseAndGenerateCodes(root, "", codes)
+    return codes
+}
 
+
+// helper function to build the codes for the huffman tree
+/*
+The idea is need to traverse all the nodes, if the node does have a left child add 0 else if its 
+a right child add 1
+*/
+func traverseAndGenerateCodes(node *Node, currentCode string, codes map[byte]string) {
+    
+    if node.Left == nil && node.Right == nil {
+        codes[node.Char] = currentCode
+        return
+    }
+    
+    // Recursive case: traverse left and right subtrees
+    if node.Left != nil {
+        traverseAndGenerateCodes(node.Left, currentCode+"0", codes)
+    }
+    if node.Right != nil {
+        traverseAndGenerateCodes(node.Right, currentCode+"1", codes)
+    }
+}
 
 
 
